@@ -188,12 +188,12 @@
         },
       ],
       text: {
-        content: "诞诞的 就会顺顺的",
-        x: 50,
-        y: 70,
-        size: 6.6,
-        rotation: -2,
-        align: "center",
+        content: "诞诞的\n就会顺顺的",
+        x: 42,
+        y: 20,
+        size: 7,
+        rotation: 0,
+        align: "left",
         color: "berry",
       },
     };
@@ -288,8 +288,10 @@
     const previousDefaultContents = new Set([
       "愿这个冬天，所有期待都如期而至。\n—— 一个惦记你的人",
       "愿这个冬天，所有期待都如期而至，所有想念都有回应。\n—— 一个惦记你的人",
+      "诞诞的 就会顺顺的",
     ]);
-    if (previousDefaultContents.has(content)) {
+    const useNewDefaultLayout = previousDefaultContents.has(content);
+    if (useNewDefaultLayout) {
       content = defaults.text.content;
     }
     return {
@@ -298,15 +300,27 @@
       elements: normalizedElements,
       text: {
         content,
-        x: clamp(finiteNumber(text.x, defaults.text.x), 0, 100),
-        y: clamp(finiteNumber(text.y, defaults.text.y), 0, 100),
-        size: clamp(finiteNumber(text.size, defaults.text.size), 4.5, 11),
-        rotation: clamp(
-          finiteNumber(text.rotation, defaults.text.rotation),
-          -180,
-          180,
-        ),
-        align: text.align === "left" ? "left" : "center",
+        x: useNewDefaultLayout
+          ? defaults.text.x
+          : clamp(finiteNumber(text.x, defaults.text.x), 0, 100),
+        y: useNewDefaultLayout
+          ? defaults.text.y
+          : clamp(finiteNumber(text.y, defaults.text.y), 0, 100),
+        size: useNewDefaultLayout
+          ? defaults.text.size
+          : clamp(finiteNumber(text.size, defaults.text.size), 4.5, 11),
+        rotation: useNewDefaultLayout
+          ? defaults.text.rotation
+          : clamp(
+              finiteNumber(text.rotation, defaults.text.rotation),
+              -180,
+              180,
+            ),
+        align: useNewDefaultLayout
+          ? defaults.text.align
+          : text.align === "left"
+            ? "left"
+            : "center",
         color: ["berry", "forest", "gold"].includes(text.color)
           ? text.color
           : "berry",
