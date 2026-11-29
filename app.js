@@ -499,8 +499,6 @@
       <img class="card-background" src="${CARD_BACKGROUND}" alt="" draggable="false" />
       <div class="card-tint" aria-hidden="true"></div>
       <div class="card-paper-grain" aria-hidden="true"></div>
-      <div class="tree-aura" aria-hidden="true"></div>
-      <div class="tree-glow" aria-hidden="true"></div>
       <div class="tree-glints" aria-hidden="true"></div>
       <div class="placed-layer"></div>
       <div class="card-text-layer"></div>
