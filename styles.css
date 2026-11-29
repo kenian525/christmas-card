@@ -419,6 +419,9 @@ textarea:focus-visible {
   z-index: 2;
   pointer-events: none;
   opacity: 0;
+  transition:
+    opacity 700ms ease,
+    transform 700ms ease;
 }
 
 .tree-aura {
@@ -476,11 +479,12 @@ textarea:focus-visible {
 }
 
 .christmas-card.is-celebrating .tree-aura {
-  animation: tree-aura-breathe 3.6s ease-in-out infinite;
+  opacity: 0.48;
+  transform: scale(1.02);
 }
 
 .christmas-card.is-celebrating .tree-glow {
-  animation: tree-glow-breathe 3.6s ease-in-out infinite;
+  opacity: 0.58;
 }
 
 .christmas-card.is-celebrating .tree-glints {
@@ -2072,7 +2076,7 @@ textarea:focus-visible {
 
   .christmas-card.is-celebrating .tree-aura,
   .christmas-card.is-celebrating .tree-glow {
-    opacity: 0.75;
+    opacity: 0.55;
   }
 
   .snow-layer {
