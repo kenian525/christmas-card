@@ -1,6 +1,6 @@
 # 圣诞心愿工坊
 
-手机优先的电子圣诞贺卡网站。用户可以切换背景氛围、添加并调整装饰、填写祝福文字，然后直接进入由黑场渐亮的完整贺卡，观看圣诞树发光、飘雪并播放免费圣诞音乐。
+手机优先的电子圣诞贺卡网站。用户可以切换背景氛围、添加并调整装饰、填写祝福文字，然后直接进入由黑场渐亮的完整贺卡，观看树上小灯闪烁、飘雪并播放免费圣诞音乐。
 
 ## 在线地址
 
@@ -34,11 +34,19 @@ node serve.js
 - 文字支持居中/左对齐，以及深红、松绿、暖金三种颜色。
 - 文字图层固定在全部装饰之上。
 - 编辑内容自动保存在当前浏览器。
-- 点击预览后直接显示完整贺卡，由全屏黑场渐亮到卡片和树光。
-- 预览时会自动启用树光和雪花，并播放 Pixabay 免费曲目 `Uplifting Christmas`。
+- 点击预览后直接显示完整贺卡，由全屏黑场渐亮到卡片和树上灯光。
+- 预览时会自动启用树上小灯闪烁和雪花，并播放 Pixabay 免费曲目 `Uplifting Christmas`。
 - 保存为 900 × 1200 PNG。
 - 将完整贺卡配置编码到 URL，可在新设备还原相同贺卡。
 - 支持 `prefers-reduced-motion`。
+
+## 性能优化
+
+- 莲生灵光体已固定为卡面实际使用的 650 字重，并按 Unicode 区间拆为 130 个 WOFF2 小包。浏览器只下载当前文字涉及的字符包，不再一次加载完整的 4.7MB 字体。
+- 装饰图使用 WebP，体积由约 2MB 降至约 200KB；装饰列表另使用约 70KB 的缩略图并采用延迟加载。
+- 背景图预加载，装饰缩略图异步解码；音乐在点击浏览贺卡时才加载。
+- 触屏设备关闭成本较高的背景模糊、装饰投影和开门阶段的滤镜动画，同时减少雪花数量。
+- 拖动装饰时使用 `requestAnimationFrame` 合并位置更新，降低连续指针事件的渲染压力。
 
 ## 分享说明
 
@@ -54,10 +62,10 @@ node serve.js
 
 ## 素材与音乐
 
-- `assets/backgrounds/tree-card.jpg`：压缩后的贺卡背景，约 108KB。
-- `assets/backgrounds/tree-mask.png`：用于圣诞树发光效果的透明遮罩。
-- `assets/elements/`：11 个透明装饰，原始 14MB 素材已压缩至约 2.3MB。
+- `assets/backgrounds/tree-card.webp`：页面和图片导出使用的贺卡背景，约 68KB。
+- `assets/elements/`：11 个 WebP 透明装饰，合计约 200KB；带 `-thumb` 后缀的是列表缩略图。
 - `assets/fonts/LianshengLingguangti-2.2.14-Variable.woff2`：莲生灵光体 2.2.14 可变字体，采用 Arphic Public License，可用于个人和商业项目。字体介绍来源：[猫啃网](https://www.maoken.com/freefonts/31627.html)。
+- `assets/fonts/liansheng-subset.css` 与 `assets/fonts/liansheng-subsets/`：裁切到 650 字重并按 Unicode 区间拆分的网页字体。
 - `assets/fonts/Liansheng-licenses/`：莲生灵光体随附的完整授权与上游声明。
 - `assets/audio/uplifting-christmas.mp3`：Loka_music 创作的 *Uplifting Christmas*，采用 Pixabay Content License；来源与授权说明见 `assets/audio/README.md`。
 
@@ -72,13 +80,13 @@ christmas-card/
 ├─ start-preview.cmd
 └─ assets/
    ├─ backgrounds/
-   │  ├─ tree-card.jpg
-   │  └─ tree-mask.png
+   │  └─ tree-card.webp
    ├─ fonts/
    │  ├─ LianshengLingguangti-2.2.14-Variable.woff2
-   │  ├─ liansheng-full.css
+   │  ├─ liansheng-subset.css
+   │  ├─ liansheng-subsets/
    │  ├─ MODIFICATIONS-Liansheng.txt
    │  └─ Liansheng-licenses/
    └─ elements/
-      └─ 11 个 PNG 装饰
+      └─ 11 个 WebP 装饰及列表缩略图
 ```

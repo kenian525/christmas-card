@@ -2,7 +2,7 @@
   "use strict";
 
   const STORAGE_KEY = "christmas-card-studio:v1";
-  const CARD_BACKGROUND = "./assets/backgrounds/tree-card.jpg";
+  const CARD_BACKGROUND = "./assets/backgrounds/tree-card.webp";
   const BACKGROUND_MUSIC_SRC = "./assets/audio/uplifting-christmas.mp3";
   const TEXT_ID = "card-text";
 
@@ -28,67 +28,67 @@
     {
       id: "gift-flat",
       name: "红盒黄丝带",
-      src: "./assets/elements/gift-flat.png",
+      src: "./assets/elements/gift-flat.webp",
       pose: { x: 24, y: 67, size: 19, rotation: -5 },
     },
     {
       id: "gift-cube",
       name: "方形红礼盒",
-      src: "./assets/elements/gift-cube.png",
+      src: "./assets/elements/gift-cube.webp",
       pose: { x: 79, y: 58, size: 16, rotation: 6 },
     },
     {
       id: "gift-blue-bow",
       name: "蓝结大礼盒",
-      src: "./assets/elements/gift-blue-bow.png",
+      src: "./assets/elements/gift-blue-bow.webp",
       pose: { x: 80, y: 69, size: 18, rotation: 3 },
     },
     {
       id: "gift-frosted",
       name: "冰霜圆礼盒",
-      src: "./assets/elements/gift-frosted.png",
+      src: "./assets/elements/gift-frosted.webp",
       pose: { x: 21, y: 57, size: 16, rotation: -4 },
     },
     {
       id: "tree-truck",
       name: "运树小卡车",
-      src: "./assets/elements/tree-truck.png",
+      src: "./assets/elements/tree-truck.webp",
       pose: { x: 78, y: 51, size: 20, rotation: 2 },
     },
     {
       id: "gift-stack",
       name: "礼物叠叠乐",
-      src: "./assets/elements/gift-stack.png",
+      src: "./assets/elements/gift-stack.webp",
       pose: { x: 21, y: 70, size: 18, rotation: -6 },
     },
     {
       id: "santa",
       name: "圣诞老人",
-      src: "./assets/elements/santa.png",
+      src: "./assets/elements/santa.webp",
       pose: { x: 17, y: 37, size: 14, rotation: -4 },
     },
     {
       id: "elf",
       name: "圣诞小精灵",
-      src: "./assets/elements/elf.png",
+      src: "./assets/elements/elf.webp",
       pose: { x: 82, y: 36, size: 10, rotation: 4 },
     },
     {
       id: "star",
       name: "金色挂星",
-      src: "./assets/elements/star.png",
+      src: "./assets/elements/star.webp",
       pose: { x: 80, y: 25, size: 10, rotation: 8 },
     },
     {
       id: "candy-cane",
       name: "红白糖果棒",
-      src: "./assets/elements/candy-cane.png",
+      src: "./assets/elements/candy-cane.webp",
       pose: { x: 14, y: 48, size: 8, rotation: -9 },
     },
     {
       id: "cocoa-mug",
       name: "热可可杯",
-      src: "./assets/elements/cocoa-mug.png",
+      src: "./assets/elements/cocoa-mug.webp",
       pose: { x: 83, y: 46, size: 12, rotation: 5 },
     },
   ];
@@ -392,7 +392,7 @@
       this.audio = new Audio();
       this.audio.src = source;
       this.audio.loop = true;
-      this.audio.preload = "metadata";
+      this.audio.preload = "none";
       this.audio.volume = 0;
       this.playing = false;
       this.fadeTimer = 0;
@@ -415,7 +415,9 @@
 
     async play() {
       try {
-        this.audio.currentTime = 0;
+        if (this.audio.readyState > 0) {
+          this.audio.currentTime = 0;
+        }
         this.audio.volume = 0;
         await this.audio.play();
         this.playing = true;
@@ -444,7 +446,9 @@
       this.playing = false;
       window.clearInterval(this.fadeTimer);
       this.audio.pause();
-      this.audio.currentTime = 0;
+      if (this.audio.readyState > 0) {
+        this.audio.currentTime = 0;
+      }
       this.audio.volume = 0;
       this.onStateChange?.(false);
     }
@@ -495,7 +499,7 @@
     card.setAttribute("aria-label", "用户制作的圣诞贺卡");
 
     card.innerHTML = `
-      <img class="card-background" src="${CARD_BACKGROUND}" alt="" draggable="false" />
+      <img class="card-background" src="${CARD_BACKGROUND}" alt="" draggable="false" decoding="async" fetchpriority="high" />
       <div class="card-tint" aria-hidden="true"></div>
       <div class="card-paper-grain" aria-hidden="true"></div>
       <div class="tree-glints" aria-hidden="true"></div>
@@ -858,7 +862,7 @@
       button.setAttribute("aria-label", `使用${theme.name}背景`);
       button.innerHTML = `
         <span class="theme-thumb">
-          <img src="${CARD_BACKGROUND}" alt="" draggable="false" />
+          <img src="${CARD_BACKGROUND}" alt="" draggable="false" decoding="async" fetchpriority="low" />
           <i class="theme-check" aria-hidden="true">✓</i>
         </span>
         <strong>${theme.name}</strong>
@@ -892,6 +896,7 @@
     for (const asset of ASSETS) {
       const usedCount = usedCounts.get(asset.id) || 0;
       const isUsed = usedCount > 0;
+      const thumbnailSrc = asset.src.replace(/\.webp$/, "-thumb.webp");
       const button = document.createElement("button");
       button.type = "button";
       button.className = [
@@ -908,7 +913,7 @@
       );
       button.innerHTML = `
         <span class="decor-option__art">
-          <img src="${asset.src}" alt="" draggable="false" />
+          <img src="${thumbnailSrc}" alt="" draggable="false" loading="lazy" decoding="async" fetchpriority="low" />
         </span>
         <span class="decor-option__name">${asset.name}</span>
         <i class="decor-option__state" aria-hidden="true">${isUsed ? usedCount : ""}</i>
@@ -1043,8 +1048,30 @@
       startY: itemState.y,
       isText,
       moved: false,
+      frameId: 0,
       onMove: null,
       onEnd: null,
+    };
+
+    const paintDragPosition = () => {
+      if (!dragState) {
+        return;
+      }
+      dragState.item.style.left = `${dragState.itemState.x}%`;
+      dragState.item.style.top = `${dragState.itemState.y}%`;
+    };
+
+    const scheduleDragPaint = () => {
+      if (!dragState || dragState.frameId) {
+        return;
+      }
+      dragState.frameId = window.requestAnimationFrame(() => {
+        if (!dragState) {
+          return;
+        }
+        dragState.frameId = 0;
+        paintDragPosition();
+      });
     };
 
     dragState.onMove = (moveEvent) => {
@@ -1062,8 +1089,7 @@
       }
       dragState.itemState.x = clamp(dragState.startX + deltaX, 0, 100);
       dragState.itemState.y = clamp(dragState.startY + deltaY, 0, 100);
-      dragState.item.style.left = `${dragState.itemState.x}%`;
-      dragState.item.style.top = `${dragState.itemState.y}%`;
+      scheduleDragPaint();
       dragState.item.classList.toggle(
         "controls-below",
         dragState.itemState.y < 16,
@@ -1082,6 +1108,11 @@
       if (!dragState || endEvent.pointerId !== dragState.pointerId) {
         return;
       }
+      if (dragState.frameId) {
+        window.cancelAnimationFrame(dragState.frameId);
+        dragState.frameId = 0;
+      }
+      paintDragPosition();
       item.removeEventListener("pointermove", dragState.onMove);
       item.removeEventListener("pointerup", dragState.onEnd);
       item.removeEventListener("pointercancel", dragState.onEnd);
@@ -1301,7 +1332,9 @@
     }
 
     const fragment = document.createDocumentFragment();
-    for (let index = 0; index < 24; index += 1) {
+    const flakeCount =
+      window.matchMedia("(max-width: 700px), (pointer: coarse)").matches ? 16 : 24;
+    for (let index = 0; index < flakeCount; index += 1) {
       const flake = document.createElement("span");
       flake.className = "snowflake";
       flake.style.setProperty("--x", `${Math.random() * 98}%`);

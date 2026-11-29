@@ -329,7 +329,6 @@ textarea:focus-visible {
   height: 100%;
   max-width: 100%;
   aspect-ratio: 3 / 4;
-  filter: drop-shadow(0 22px 30px rgba(26, 61, 48, 0.2));
 }
 
 .card-mount > .christmas-card {
@@ -344,6 +343,7 @@ textarea:focus-visible {
   border-radius: clamp(19px, 6.2cqw, 30px);
   background: #f8f2e8;
   box-shadow:
+    0 22px 30px rgba(26, 61, 48, 0.2),
     inset 0 0 0 1px rgba(255, 255, 255, 0.35),
     inset 0 0 28px rgba(121, 92, 48, 0.05);
   container-type: inline-size;
@@ -1365,7 +1365,6 @@ textarea:focus-visible {
   max-height: 68dvh;
   flex: 0 1 auto;
   aspect-ratio: 3 / 4;
-  filter: drop-shadow(0 28px 48px rgba(0, 0, 0, 0.3));
 }
 
 .card-mount--preview {
@@ -1983,6 +1982,27 @@ textarea:focus-visible {
 
   .preview-card-stage {
     max-height: 70dvh;
+  }
+}
+
+@media (pointer: coarse) {
+  .editor-drawer,
+  .item-controls,
+  .preview-round-button,
+  .preview-action-button {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .placed-item,
+  .placed-item.is-selected,
+  .decor-option__art img,
+  .preview-card-stage {
+    filter: none;
+  }
+
+  .preview-screen.is-revealing .preview-card-stage {
+    animation: none;
   }
 }
 
