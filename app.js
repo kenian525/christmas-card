@@ -3,7 +3,6 @@
 
   const STORAGE_KEY = "christmas-card-studio:v1";
   const CARD_BACKGROUND = "./assets/backgrounds/tree-card.jpg";
-  const TREE_MASK = "./assets/backgrounds/tree-mask.png";
   const BACKGROUND_MUSIC_SRC = "./assets/audio/uplifting-christmas.mp3";
   const TEXT_ID = "card-text";
 
@@ -1454,9 +1453,8 @@
       throw new Error("Canvas is unavailable");
     }
 
-    const [background, mask, ...assetImages] = await Promise.all([
+    const [background, ...assetImages] = await Promise.all([
       loadImage(CARD_BACKGROUND),
-      loadImage(TREE_MASK),
       ...state.elements.map((item) =>
         loadImage(ASSET_BY_ID.get(item.assetId).src),
       ),
@@ -1477,36 +1475,6 @@
       context.fillRect(0, 0, 900, 1200);
       context.fillStyle = "rgba(100, 31, 34, 0.14)";
       context.fillRect(0, 0, 900, 1200);
-      context.restore();
-    }
-
-    const glowCanvas = document.createElement("canvas");
-    glowCanvas.width = 900;
-    glowCanvas.height = 1200;
-    const glowContext = glowCanvas.getContext("2d");
-    if (glowContext) {
-      const gradient = glowContext.createRadialGradient(
-        450,
-        635,
-        40,
-        450,
-        635,
-        520,
-      );
-      gradient.addColorStop(0, "rgba(255, 248, 196, 0.92)");
-      gradient.addColorStop(0.34, "rgba(255, 210, 100, 0.72)");
-      gradient.addColorStop(0.68, "rgba(255, 176, 63, 0.18)");
-      gradient.addColorStop(1, "rgba(255, 176, 63, 0)");
-      glowContext.fillStyle = gradient;
-      glowContext.fillRect(0, 0, 900, 1200);
-      glowContext.globalCompositeOperation = "destination-in";
-      glowContext.drawImage(mask, 0, 0, 900, 1200);
-
-      context.save();
-      context.globalAlpha = 0.7;
-      context.globalCompositeOperation = "screen";
-      context.filter = "blur(4px)";
-      context.drawImage(glowCanvas, 0, 0);
       context.restore();
     }
 
