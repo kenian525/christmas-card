@@ -188,8 +188,7 @@
         },
       ],
       text: {
-        content:
-          "愿这个冬天，所有期待都如期而至。\n—— 一个惦记你的人",
+        content: "诞诞的 就会顺顺的",
         x: 50,
         y: 70,
         size: 6.6,
@@ -276,7 +275,7 @@
         ? `—— ${sanitizeText(text.signature, 24).replace(/^From\s*/i, "")}`
         : "",
     ].filter(Boolean);
-    const content =
+    let content =
       typeof raw.text === "string"
         ? sanitizeText(raw.text, 80)
         : sanitizeText(
@@ -286,6 +285,13 @@
                 : defaults.text.content),
             80,
           );
+    const previousDefaultContents = new Set([
+      "愿这个冬天，所有期待都如期而至。\n—— 一个惦记你的人",
+      "愿这个冬天，所有期待都如期而至，所有想念都有回应。\n—— 一个惦记你的人",
+    ]);
+    if (previousDefaultContents.has(content)) {
+      content = defaults.text.content;
+    }
     return {
       version: 7,
       theme,
