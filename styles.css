@@ -1122,48 +1122,26 @@ textarea:focus-visible {
 }
 
 .preview-nav {
-  position: relative;
+  position: absolute;
+  inset: 0 0 auto;
   z-index: 12;
-  display: grid;
-  min-height: calc(60px + var(--safe-top));
+  display: flex;
   align-items: center;
-  padding: var(--safe-top) 16px 7px;
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
-  gap: 10px;
+  justify-content: space-between;
+  padding: calc(var(--safe-top) + 8px) 12px 0;
+  pointer-events: none;
 }
 
 .preview-round-button {
+  flex: 0 0 auto;
   width: 42px;
   height: 42px;
   color: var(--cream-100);
   border-color: rgba(255, 253, 246, 0.15);
   background: rgba(255, 255, 255, 0.07);
+  pointer-events: auto;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-}
-
-.preview-brand {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.preview-brand span {
-  color: rgba(255, 250, 239, 0.52);
-  font-size: 7px;
-  font-weight: 800;
-  letter-spacing: 0.19em;
-  line-height: 1.4;
-}
-
-.preview-brand strong {
-  color: var(--cream-100);
-  font-family: "Noto Serif SC", "Songti SC", serif;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
 }
 
 .preview-music-button {
@@ -1201,20 +1179,30 @@ textarea:focus-visible {
   display: flex;
   min-height: 0;
   flex: 1;
-  padding: 5px 16px calc(10px + var(--safe-bottom));
+  padding: calc(var(--safe-top) + 8px) 6px calc(8px + var(--safe-bottom));
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: 6px;
 }
 
 .preview-card-stage {
   position: relative;
-  height: min(63dvh, calc((100vw - 32px) * 4 / 3));
-  max-width: calc(100vw - 32px);
-  max-height: 68dvh;
+  width: auto;
+  height: min(
+    calc(100dvh - 64px),
+    calc((100vw - 12px) * 4 / 3),
+    1013px
+  );
+  max-width: calc(100vw - 12px);
   flex: 0 1 auto;
   aspect-ratio: 3 / 4;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+
+.preview-card-stage img {
+  -webkit-touch-callout: none;
 }
 
 .card-mount--preview {
@@ -1237,27 +1225,52 @@ textarea:focus-visible {
   text-align: center;
 }
 
-.preview-actions {
-  display: grid;
-  width: min(100%, 430px);
-  grid-template-columns: 1fr 1.18fr;
-  gap: 9px;
+.preview-action-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: rgba(4, 15, 11, 0.24);
   opacity: 0;
-  pointer-events: none;
-  visibility: hidden;
-  transform: translateY(8px);
-  transition:
-    opacity 350ms ease 550ms,
-    transform 350ms var(--ease-out) 550ms,
-    visibility 0s linear 900ms;
+  transition: opacity 180ms ease;
 }
 
-.preview-screen.is-open .preview-actions {
+.preview-action-backdrop.is-visible {
   opacity: 1;
-  pointer-events: auto;
-  visibility: visible;
-  transform: translateY(0);
-  transition-delay: 0ms;
+}
+
+.preview-action-sheet {
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(12px + var(--safe-bottom));
+  left: max(12px, env(safe-area-inset-left));
+  z-index: 31;
+  display: grid;
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 7px;
+  grid-template-columns: 1fr 1.16fr;
+  gap: 7px;
+  border: 1px solid rgba(255, 250, 239, 0.17);
+  border-radius: 22px;
+  background: rgba(12, 35, 28, 0.9);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.38);
+  opacity: 0;
+  transform: translateY(12px) scale(0.98);
+  transition:
+    opacity 180ms ease,
+    transform 180ms var(--ease-out);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.preview-action-sheet.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.preview-action-backdrop[hidden],
+.preview-action-sheet[hidden] {
+  display: none;
 }
 
 .preview-action-button {
@@ -1784,9 +1797,6 @@ textarea:focus-visible {
     gap: 7px;
   }
 
-  .preview-card-stage {
-    height: min(66dvh, calc((100vw - 30px) * 4 / 3));
-  }
 }
 
 @media (min-width: 721px) {
@@ -1811,15 +1821,13 @@ textarea:focus-visible {
     padding-left: 22px;
   }
 
-  .preview-card-stage {
-    max-height: 70dvh;
-  }
 }
 
 @media (pointer: coarse) {
   .editor-drawer,
   .item-controls,
   .preview-round-button,
+  .preview-action-sheet,
   .preview-action-button {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;

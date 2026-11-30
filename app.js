@@ -131,6 +131,8 @@
     previewCaption: document.querySelector("#previewCaption"),
     previewMusicButton: document.querySelector("#previewMusicButton"),
     snowLayer: document.querySelector("#snowLayer"),
+    previewActionSheet: document.querySelector("#previewActionSheet"),
+    previewActionBackdrop: document.querySelector("#previewActionBackdrop"),
     saveCardButton: document.querySelector("#saveCardButton"),
     shareCardButton: document.querySelector("#shareCardButton"),
     toast: document.querySelector("#toast"),
@@ -144,6 +146,8 @@
   let saveTimer = 0;
   let openEffectsTimer = 0;
   let revealTimer = 0;
+  let previewPressTimer = 0;
+  let previewPressStart = null;
   let lastPreviewFocus = null;
   let dragState = null;
   let decorationSequence = 0;
@@ -1290,6 +1294,7 @@
 
   function openPreview() {
     lastPreviewFocus = document.activeElement;
+    hidePreviewActions();
     renderPreviewCard();
     elements.previewScreen.hidden = false;
     elements.previewScreen.classList.remove("is-open", "is-revealing");
@@ -1299,8 +1304,7 @@
     elements.previewScreen.setAttribute("aria-modal", "true");
     document.querySelector("#editorApp").inert = true;
     document.body.classList.add("preview-is-open");
-    elements.previewCaption.textContent =
-      "圣诞树已经亮起，愿你的每个愿望都有回声";
+    elements.previewCaption.textContent = "长按贺卡，保存或分享";
     createSnow();
     musicBox.play();
 
@@ -1316,6 +1320,7 @@
   }
 
   function closePreview() {
+    hidePreviewActions();
     musicBox.stop();
     window.clearTimeout(openEffectsTimer);
     window.clearTimeout(revealTimer);
@@ -1326,6 +1331,76 @@
     document.body.classList.remove("preview-is-open");
     previewCardElement = null;
     lastPreviewFocus?.focus?.();
+  }
+
+  function showPreviewActions() {
+    if (elements.previewScreen.hidden) {
+      return;
+    }
+    elements.previewActionSheet.hidden = false;
+    elements.previewActionBackdrop.hidden = false;
+    window.requestAnimationFrame(() => {
+      elements.previewActionSheet.classList.add("is-visible");
+      elements.previewActionBackdrop.classList.add("is-visible");
+    });
+    navigator.vibrate?.(12);
+  }
+
+  function hidePreviewActions() {
+    window.clearTimeout(previewPressTimer);
+    previewPressTimer = 0;
+    previewPressStart = null;
+    elements.previewActionSheet.classList.remove("is-visible");
+    elements.previewActionBackdrop.classList.remove("is-visible");
+    elements.previewActionSheet.hidden = true;
+    elements.previewActionBackdrop.hidden = true;
+  }
+
+  function cancelPreviewLongPress(event) {
+    if (
+      event &&
+      previewPressStart &&
+      event.pointerId !== previewPressStart.pointerId
+    ) {
+      return;
+    }
+    window.clearTimeout(previewPressTimer);
+    previewPressTimer = 0;
+    previewPressStart = null;
+  }
+
+  function startPreviewLongPress(event) {
+    if (
+      elements.previewScreen.hidden ||
+      event.isPrimary === false ||
+      (event.pointerType === "mouse" && event.button !== 0)
+    ) {
+      return;
+    }
+    cancelPreviewLongPress();
+    previewPressStart = {
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+    };
+    previewPressTimer = window.setTimeout(showPreviewActions, 520);
+  }
+
+  function trackPreviewLongPress(event) {
+    if (
+      !previewPressStart ||
+      event.pointerId !== previewPressStart.pointerId
+    ) {
+      return;
+    }
+    if (
+      Math.hypot(
+        event.clientX - previewPressStart.x,
+        event.clientY - previewPressStart.y,
+      ) > 9
+    ) {
+      cancelPreviewLongPress(event);
+    }
   }
 
   function createSnow() {
@@ -1648,8 +1723,41 @@
     elements.openPreviewButton.addEventListener("click", openPreview);
     elements.closePreviewButton.addEventListener("click", closePreview);
     elements.previewMusicButton.addEventListener("click", togglePreviewMusic);
-    elements.saveCardButton.addEventListener("click", saveCardAsImage);
-    elements.shareCardButton.addEventListener("click", shareCard);
+    elements.previewCardStage.addEventListener(
+      "pointerdown",
+      startPreviewLongPress,
+    );
+    elements.previewCardStage.addEventListener(
+      "pointermove",
+      trackPreviewLongPress,
+    );
+    elements.previewCardStage.addEventListener(
+      "pointerup",
+      cancelPreviewLongPress,
+    );
+    elements.previewCardStage.addEventListener(
+      "pointercancel",
+      cancelPreviewLongPress,
+    );
+    elements.previewCardStage.addEventListener("contextmenu", (event) => {
+      event.preventDefault();
+      showPreviewActions();
+    });
+    elements.previewCardStage.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        showPreviewActions();
+      }
+    });
+    elements.previewActionBackdrop.addEventListener("click", hidePreviewActions);
+    elements.saveCardButton.addEventListener("click", () => {
+      hidePreviewActions();
+      saveCardAsImage();
+    });
+    elements.shareCardButton.addEventListener("click", () => {
+      hidePreviewActions();
+      shareCard();
+    });
 
     elements.resetButton.addEventListener("click", resetCard);
     elements.clearDecorButton.addEventListener("click", clearDecorations);
@@ -1664,6 +1772,13 @@
     elements.textForm.addEventListener("submit", (event) => event.preventDefault());
 
     document.addEventListener("keydown", (event) => {
+      if (
+        event.key === "Escape" &&
+        !elements.previewActionSheet.hidden
+      ) {
+        hidePreviewActions();
+        return;
+      }
       if (
         event.key === "Escape" &&
         !elements.previewScreen.hidden &&

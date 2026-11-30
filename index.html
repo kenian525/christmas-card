@@ -206,10 +206,6 @@
             <path d="m15 5-7 7 7 7" />
           </svg>
         </button>
-        <div class="preview-brand">
-          <span>YOUR LITTLE WISH</span>
-          <strong>一份圣诞心意</strong>
-        </div>
         <button
           class="preview-round-button preview-music-button"
           id="previewMusicButton"
@@ -228,31 +224,44 @@
       </header>
 
       <div class="preview-content">
-        <div class="preview-card-stage" id="previewCardStage">
+        <div
+          class="preview-card-stage"
+          id="previewCardStage"
+          aria-label="长按贺卡可保存或分享"
+          role="button"
+          tabindex="0"
+        >
           <div class="card-mount card-mount--preview" id="previewCardMount"></div>
           <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
         </div>
 
-        <p class="preview-caption" id="previewCaption">圣诞树已经亮起，愿你的每个愿望都有回声</p>
+        <p class="preview-caption" id="previewCaption">长按贺卡，保存或分享</p>
+      </div>
 
-        <div class="preview-actions">
-          <button class="preview-action-button" id="saveCardButton" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 4h12l2 2v14H5V4Z" />
-              <path d="M8 4v6h8V4M8 20v-6h8v6" />
-            </svg>
-            保存图片
-          </button>
-          <button class="preview-action-button preview-action-button--primary" id="shareCardButton" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M8.5 13.5 15 9M8.5 10.5 15 15" />
-              <circle cx="6" cy="12" r="2.5" />
-              <circle cx="18" cy="7" r="2.5" />
-              <circle cx="18" cy="17" r="2.5" />
-            </svg>
-            分享贺卡
-          </button>
-        </div>
+      <div class="preview-action-backdrop" id="previewActionBackdrop" hidden></div>
+      <div
+        class="preview-action-sheet"
+        id="previewActionSheet"
+        role="group"
+        aria-label="贺卡操作"
+        hidden
+      >
+        <button class="preview-action-button" id="saveCardButton" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 4h12l2 2v14H5V4Z" />
+            <path d="M8 4v6h8V4M8 20v-6h8v6" />
+          </svg>
+          保存图片
+        </button>
+        <button class="preview-action-button preview-action-button--primary" id="shareCardButton" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8.5 13.5 15 9M8.5 10.5 15 15" />
+            <circle cx="6" cy="12" r="2.5" />
+            <circle cx="18" cy="7" r="2.5" />
+            <circle cx="18" cy="17" r="2.5" />
+          </svg>
+          分享贺卡
+        </button>
       </div>
       <div class="reveal-blackout" aria-hidden="true"></div>
     </section>
