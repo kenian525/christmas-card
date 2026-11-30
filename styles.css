@@ -1212,6 +1212,7 @@ textarea:focus-visible {
 
 .card-mount--preview > .christmas-card {
   border-radius: clamp(18px, 4.8vw, 28px);
+  opacity: 0.89;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
 }
 
