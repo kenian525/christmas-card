@@ -120,6 +120,7 @@
     cardTextCount: document.querySelector("#cardTextCount"),
     textAlignButtons: document.querySelectorAll(".text-align-button"),
     textColorButtons: document.querySelectorAll(".text-color-button"),
+    editorDrawer: document.querySelector(".editor-drawer"),
     saveStatus: document.querySelector("#saveStatus"),
     resetButton: document.querySelector("#resetButton"),
     clearDecorButton: document.querySelector("#clearDecorButton"),
@@ -1244,6 +1245,7 @@
   function setActiveTab(tabName) {
     const tabs = document.querySelectorAll(".editor-tab");
     const panels = document.querySelectorAll(".editor-panel");
+    elements.editorDrawer.dataset.activePanel = tabName;
     for (const tab of tabs) {
       const active = tab.dataset.tab === tabName;
       tab.classList.toggle("is-active", active);
